@@ -1,5 +1,8 @@
 import * as SQLite from 'expo-sqlite';
 
+// 👇 Esto es solo para verificar que SQLite se cargó correctamente
+console.log('SQLite:', SQLite);
+
 let db;
 
 export const getDB = () => {
@@ -20,4 +23,3 @@ export const initDb = () => {
     });
   });
 };
-

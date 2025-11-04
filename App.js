@@ -10,6 +10,7 @@ const Stack = createStackNavigator();
 
 export default function App() {
   const [dbInitialized, setDbInitialized] = useState(false);
+  const [renderError, setRenderError] = useState(null);
 
   useEffect(() => {
     initDb()
@@ -17,34 +18,57 @@ export default function App() {
       .catch(err => console.error("Error al inicializar la base de datos:", err));
   }, []);
 
-  if (!dbInitialized) {
+  // ⬇️ Detectar errores al renderizar
+  try {
+    if (!dbInitialized) {
+      return (
+        <Text style={{
+          flex: 1,
+          textAlign: 'center',
+          textAlignVertical: 'center',
+          color: 'white',
+          backgroundColor: '#000'
+        }}>
+          Cargando Base de Datos...
+        </Text>
+      );
+    }
+
     return (
-      <Text style={{ flex: 1, textAlign: 'center', textAlignVertical: 'center', color: 'white', backgroundColor: '#000' }}>
-        Cargando Base de Datos...
+      <NavigationContainer>
+        <Stack.Navigator
+          initialRouteName="List"
+          screenOptions={{
+            headerStyle: { backgroundColor: '#101010' },
+            headerTintColor: '#fff',
+          }}
+        >
+          <Stack.Screen
+            name="List"
+            component={List}
+            options={{ title: '📦 Lista de Items' }}
+          />
+          <Stack.Screen
+            name="Form"
+            component={Form}
+            options={{ title: '📝 Agregar / Editar Item' }}
+          />
+        </Stack.Navigator>
+      </NavigationContainer>
+    );
+
+  } catch (error) {
+    console.error('❌ Error al renderizar pantalla:', error);
+    setRenderError(error);
+  }
+
+  if (renderError) {
+    return (
+      <Text style={{ color: 'red', marginTop: 50, textAlign: 'center' }}>
+        Error al renderizar pantalla. Ver consola.
       </Text>
     );
   }
 
-  return (
-    <NavigationContainer>
-      <Stack.Navigator
-        initialRouteName="List"
-        screenOptions={{
-          headerStyle: { backgroundColor: '#101010' },
-          headerTintColor: '#fff',
-        }}
-      >
-        <Stack.Screen
-          name="List"
-          component={List}
-          options={{ title: '📦 Lista de Items' }}
-        />
-        <Stack.Screen
-          name="Form"
-          component={Form}
-          options={{ title: '📝 Agregar / Editar Item' }}
-        />
-      </Stack.Navigator>
-    </NavigationContainer>
-  );
+  return null;
 }
